@@ -18,6 +18,7 @@ const fraunces = Fraunces({
 const hankenGrotesk = Hanken_Grotesk({
   variable: "--font-hanken",
   subsets: ["latin"],
+  style: ["normal", "italic"], // recap titles are <em>
   display: "swap",
 });
 
@@ -76,11 +77,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body
-        className={`${fraunces.variable} ${hankenGrotesk.variable} ${geistMono.variable} antialiased`}
-        suppressHydrationWarning
-      >
+    // Font variables go on <html>, not <body>: Tailwind's --font-sans is declared on :root and
+    // can't see a variable set lower down, which silently drops body text to the system font.
+    <html lang="en" className={`dark ${fraunces.variable} ${hankenGrotesk.variable} ${geistMono.variable}`}>
+      <body className="antialiased" suppressHydrationWarning>
         {/* Skip to main content link for accessibility */}
         <a
           href="#main-content"
