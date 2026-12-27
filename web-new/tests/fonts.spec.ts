@@ -13,6 +13,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
 
+// One worker: parallel ones would share the port, and the first to finish would stop the server.
+test.describe.configure({ mode: 'serial' });
+
 const SITE = 4372;
 const URL = `http://localhost:${SITE}/wubbyParasocialWorkbench/transcript`;
 let server: ChildProcess;
