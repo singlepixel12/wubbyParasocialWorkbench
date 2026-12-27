@@ -3,8 +3,7 @@
  *
  * WHAT THIS FILE CANNOT COVER (jsdom has no layout, fonts or paint). Needs a human:
  * - that the italics are legible at card size on the dark theme;
- * - that the slant looks right in the font really painted. On 2026-12-27 that was the system font,
- *   not Hanken Grotesk (--font-sans is Tailwind's default). If that is fixed, load its italic too;
+ * - that the slant looks right in Hanken Grotesk (`fonts.spec.ts` checks its real italic is painted);
  * - that the two-line clamp on a collapsed card still cuts cleanly.
  */
 
