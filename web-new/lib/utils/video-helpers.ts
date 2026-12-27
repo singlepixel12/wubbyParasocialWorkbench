@@ -7,6 +7,7 @@
 import { format, parseISO } from 'date-fns';
 import { logger } from './logger';
 import { lastNDays } from './date-range';
+import { parseEmphasis, truncateSegments, visibleText, type TextSegment } from './emphasis';
 
 /**
  * Determine date format based on locale/timezone
@@ -152,57 +153,69 @@ export function formatSummaryText(summaryText: string | null | undefined): strin
  * This creates a scannable "hook" by taking the first 1-2 sentences
  * of a summary, making browse pages easier to scan.
  *
+ * Works on what the reader sees: `*title*` markers don't count towards the length, a
+ * sentence never ends inside a title, and a title cut by the length limit stays italic.
+ *
  * @param summary - Full AI-generated summary text
- * @param maxLength - Maximum character length (default: 100)
- * @returns Short 1-2 sentence hook
+ * @param maxLength - Maximum visible length before the "..." (default: 100)
+ * @returns Short 1-2 sentence hook, as segments for `EmphasizedText`
  *
  * @example
  * ```ts
- * const summary = "Wubby reacts to Reddit posts. The chat is hilarious. Everyone has fun.";
- * extractHook(summary); // "Wubby reacts to Reddit posts. The chat is hilarious."
- * extractHook(summary, 50); // "Wubby reacts to Reddit posts..."
+ * extractHook('He watches *Inside Man* with the chat for most of the night. Then bed.');
+ * // [{ text: 'He watches ', em: false }, { text: 'Inside Man', em: true },
+ * //  { text: ' with the chat for most of the night', em: false }, { text: '.', em: false }]
  * ```
  */
-export function extractHook(summary: string, maxLength: number = 100): string {
+export function extractHook(summary: string, maxLength: number = 100): TextSegment[] {
   if (!summary || typeof summary !== 'string') {
-    return '';
+    return [];
   }
 
-  try {
-    // Split by period, exclamation, or question mark followed by space
-    const sentences = summary.split(/[.!?]+\s+/).filter((s) => s.trim().length > 0);
+  const plain = (text: string): TextSegment => ({ text, em: false });
+  const segments = parseEmphasis(summary);
+  const sentences = splitSentences(segments);
 
-    if (sentences.length === 0) {
-      return summary.substring(0, maxLength) + (summary.length > maxLength ? '...' : '');
-    }
-
-    let hook = sentences[0];
-
-    // If first sentence is too short (< 50 chars), add second sentence
-    if (hook.length < 50 && sentences[1]) {
-      hook += '. ' + sentences[1];
-    }
-
-    // Add period if missing
-    if (hook && !hook.match(/[.!?]$/)) {
-      hook += '.';
-    }
-
-    // Trim to max length if needed
-    if (hook.length > maxLength) {
-      hook = hook.substring(0, maxLength).trim();
-      // Find last complete word
-      const lastSpace = hook.lastIndexOf(' ');
-      if (lastSpace > maxLength * 0.8) {
-        // Only trim to last word if it's not too short
-        hook = hook.substring(0, lastSpace);
-      }
-      hook += '...';
-    }
-
-    return hook;
-  } catch (error) {
-    logger.error('Error extracting hook:', error);
-    return summary.substring(0, maxLength) + '...';
+  if (sentences.length === 0) {
+    const cut = truncateSegments(segments, maxLength);
+    return summary.length > maxLength ? [...cut, plain('...')] : cut;
   }
+
+  let hook = sentences[0];
+
+  // If first sentence is too short (< 50 chars), add second sentence
+  if (visibleText(hook).length < 50 && sentences[1]) {
+    hook = [...hook, plain('. '), ...sentences[1]];
+  }
+
+  // Add period if missing
+  if (!/[.!?]$/.test(visibleText(hook))) {
+    hook = [...hook, plain('.')];
+  }
+
+  // Trim to max length if needed
+  if (visibleText(hook).length > maxLength) {
+    const cut = visibleText(hook).substring(0, maxLength);
+    const indent = cut.length - cut.trimStart().length;
+    const words = cut.trim();
+    // Only trim to the last complete word if that doesn't make it too short
+    const lastSpace = words.lastIndexOf(' ');
+    const length = lastSpace > maxLength * 0.8 ? lastSpace : words.length;
+    hook = [...truncateSegments(hook, indent + length), plain('...')];
+  }
+
+  return hook;
+}
+
+/** Split at a period, exclamation or question mark followed by space, outside titles only. */
+function splitSentences(segments: TextSegment[]): TextSegment[][] {
+  const sentences: TextSegment[][] = [[]];
+  for (const segment of segments) {
+    const parts = segment.em ? [segment.text] : segment.text.split(/[.!?]+\s+/);
+    parts.forEach((text, i) => {
+      if (i > 0) sentences.push([]);
+      if (text) sentences[sentences.length - 1].push({ text, em: segment.em });
+    });
+  }
+  return sentences.filter((sentence) => visibleText(sentence).trim().length > 0);
 }

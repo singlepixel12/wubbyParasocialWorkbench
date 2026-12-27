@@ -8,6 +8,8 @@ import { logger } from '@/lib/utils/logger';
  */
 
 import { formatDateLong, formatSummaryText } from '@/lib/utils/video-helpers';
+import { parseEmphasis } from '@/lib/utils/emphasis';
+import { EmphasizedText } from '@/components/video/EmphasizedText';
 import { Badge } from '@/components/ui/badge';
 import type { Video } from '@/types/video';
 
@@ -76,7 +78,7 @@ export function VideoMetadata({ video }: VideoMetadataProps) {
       {/* Summary — minimal accent bar */}
       <div className="border-l-2 border-accent-green/50 pl-4">
         <p className="whitespace-pre-line text-sm sm:text-base leading-relaxed text-foreground/80">
-          {formatSummaryText(video.summary)}
+          <EmphasizedText segments={parseEmphasis(formatSummaryText(video.summary))} />
         </p>
       </div>
     </div>

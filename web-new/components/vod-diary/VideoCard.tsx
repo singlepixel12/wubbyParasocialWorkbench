@@ -13,6 +13,8 @@ import Link from 'next/link';
 import { Play, FileText, ChevronDown, ChevronUp, Calendar } from 'lucide-react';
 import { Video } from '@/types/video';
 import { formatDateDisplay, extractOriginalTitle, extractHook } from '@/lib/utils/video-helpers';
+import { parseEmphasis } from '@/lib/utils/emphasis';
+import { EmphasizedText } from '@/components/video/EmphasizedText';
 import { Badge } from '@/components/ui/badge';
 import { logger } from '@/lib/utils/logger';
 import { cn } from '@/lib/utils';
@@ -94,7 +96,9 @@ export const VideoCard = memo(function VideoCard({ video, index, onCardClick }: 
         {/* Summary — thin accent-green marker rule, no heavy box */}
         <div className="my-3 border-l-2 border-accent-green/50 pl-3">
           <p className={cn('text-sm leading-relaxed text-foreground/80', !isExpanded && 'line-clamp-2')}>
-            {isExpanded ? video.summary || 'No summary available for this video.' : hook}
+            <EmphasizedText
+              segments={isExpanded ? parseEmphasis(video.summary || 'No summary available for this video.') : hook}
+            />
           </p>
         </div>
 

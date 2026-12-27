@@ -19,7 +19,7 @@ import { createMockVideo, renderWithProviders } from '../test-utils';
 vi.mock('@/lib/utils/video-helpers', () => ({
   formatDateDisplay: () => 'Jan 1, 2025',
   extractOriginalTitle: () => 'Original Title',
-  extractHook: (text: string) => text,
+  extractHook: (text: string) => [{ text, em: false }],
 }));
 
 describe('VideoCard', () => {
