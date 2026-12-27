@@ -28,7 +28,10 @@ API contract change that would break it). Cleanups, lint sweeps, dependency bump
   *gzipped* bytes, Chromium caches that fragment, and the next full load of that URL (a
   card opens `/watch` in a new tab) rendered a blank white page. 16.4 uses `HEAD` instead.
 - **UI:** React 19 + shadcn/ui + Tailwind CSS 4
-- **Typography:** Fraunces (display serif), Hanken Grotesk (body), Geist Mono (mono) — via `next/font/google`
+- **Typography:** Fraunces (display serif), Hanken Grotesk (body), Geist Mono (mono) — via `next/font/google`.
+  Their variable classes go on `<html>`, not `<body>`: Tailwind's `--font-sans` lives on `:root` and can't
+  see a variable set lower down (body text was the system font until 2026-12-27). `tests/fonts.spec.ts`
+  checks the painted fonts on a production build (`--project=pixel`).
 - **Theming:** HSL CSS variables in `globals.css`; `next-themes` (app is dark by default)
 - **Animation:** Framer Motion (page transitions, masthead, staggered list) + tw-animate-css
 - **Video:** Vidstack Player (CDN-loaded)
