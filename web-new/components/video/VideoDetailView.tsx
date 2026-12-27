@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Tag, Calendar, FileText, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Video } from '@/types/video';
+import { parseEmphasis } from '@/lib/utils/emphasis';
+import { EmphasizedText } from '@/components/video/EmphasizedText';
 import { Badge } from '@/components/ui/badge';
 import { VidstackPlayer } from '@/components/video/VidstackPlayer';
 import { AudioCard } from '@/components/listen/AudioCard';
@@ -184,7 +186,9 @@ export function VideoDetailView({ video }: VideoDetailViewProps) {
 
       <motion.div className="px-2 md:px-0" variants={metadataVariants} initial="initial" animate="animate">
         <div className="border-l-2 border-accent-green/50 pl-4 md:pl-5">
-          <p className="whitespace-pre-line leading-relaxed text-foreground/80">{video.summary || 'No summary available for this video.'}</p>
+          <p className="whitespace-pre-line leading-relaxed text-foreground/80">
+            <EmphasizedText segments={parseEmphasis(video.summary || 'No summary available for this video.')} />
+          </p>
         </div>
       </motion.div>
 
